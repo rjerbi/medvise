@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upload Image</title>
+  <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <h4>👨‍⚕️ MedVise</h4>
+    <a href="{% url 'auth' %}">Logout</a>
+  </div>
+
+  <!-- Flash messages -->
+  <div class="messages">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="message {{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Upload section -->
+  <div class="upload-container">
+    <h1>Upload an Image</h1><br/>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="file" name="image" accept="image/*" required>
+      <button type="submit">Upload</button>
+    </form>
+
+    {% if file_url %}
+      <p>Uploaded Image:</p>
+      <img src="{{ file_url }}" alt="Uploaded Image" width="300">
+    {% endif %}
+
+    {% if pdf_url %}
+        <br/>
+        <p><strong>Bilan médical généré :</strong></p>
+        <a href="{{ pdf_url }}" target="_blank" class="btn btn-success">Télécharger le Bilan PDF</a>
+    {% endif %}
+
+  </div>
+
+</body>
+</html>

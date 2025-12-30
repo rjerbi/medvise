@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login / Signup / Reset Password</title>
+  <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+</head>
+<body>
+
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container" id="container">
+
+  <!-- SIGN UP -->
+  <div class="form-container sign-up">
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="signup">
+      <h1>Create Account</h1>
+      <span>Use your email for registration</span>
+      {% if signup_form %}
+        {{ signup_form.non_field_errors }}
+        {{ signup_form.username.errors }}
+        <input type="text" name="username" placeholder="Name" value="{{ signup_form.username.value|default:'' }}" required>
+        {{ signup_form.email.errors }}
+        <input type="email" name="email" placeholder="Email" value="{{ signup_form.email.value|default:'' }}" required>
+        {{ signup_form.password1.errors }}
+        <input type="password" name="password1" placeholder="Password" required>
+        {{ signup_form.password2.errors }}
+        <input type="password" name="password2" placeholder="Confirm Password" required>
+      {% endif %}
+      <button type="submit">Sign Up</button>
+    </form>
+  </div>
+
+  <!-- SIGN IN -->
+  <div class="form-container sign-in">
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="login">
+      <h1>Sign In</h1>
+      <span>Use your email and password</span>
+      <input type="email" name="login_email" placeholder="Email" required />
+      <input type="password" name="login_password" placeholder="Password" required />
+      <a href="#" id="forgot-password-link">Forgot Your Password?</a>
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+
+  <!-- RESET PASSWORD -->
+  <div class="form-container reset-password" style="display:none;">
+    <form method="POST" action="{% url 'custom_password_reset' %}">
+      {% csrf_token %}
+      <h1>Reset Password</h1>
+      <span>Enter your email & new password</span>
+      <input type="email" name="email" placeholder="Email" required />
+      <input type="password" name="new_password1" placeholder="New password" required />
+      <input type="password" name="new_password2" placeholder="Confirm new password" required />
+      <button type="submit">Reset / Save</button>
+      <a href="#" id="back-to-login">Back to Login</a>
+    </form>
+  </div>
+
+  <!-- TOGGLE PANELS -->
+  <div class="toggle-container">
+    <div class="toggle">
+      <div class="toggle-panel toggle-left">
+        <h1>Welcome Back!</h1>
+        <p>Enter your personal details to use all site features</p>
+        <button class="hidden" id="login">Sign In</button>
+      </div>
+      <div class="toggle-panel toggle-right">
+        <h1>Hello, Friend!</h1>
+        <p>Register with your personal details to use all site features</p>
+        <button class="hidden" id="register">Sign Up</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const container = document.getElementById('container');
+  const registerBtn = document.getElementById('register');
+  const loginBtn = document.getElementById('login');
+  const forgotLink = document.getElementById('forgot-password-link');
+  const backToLoginLink = document.getElementById('back-to-login');
+  const signInForm = document.querySelector('.sign-in');
+  const signUpForm = document.querySelector('.sign-up');
+  const resetForm = document.querySelector('.reset-password');
+
+  registerBtn.addEventListener('click', () => {
+    container.classList.add("active");
+    signInForm.style.display = "none";
+    resetForm.style.display = "none";
+    signUpForm.style.display = "flex";
+  });
+
+  loginBtn.addEventListener('click', () => {
+    container.classList.remove("active");
+    signInForm.style.display = "flex";
+    resetForm.style.display = "none";
+    signUpForm.style.display = "none";
+  });
+
+  forgotLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    signInForm.style.display = "none";
+    resetForm.style.display = "flex";
+    signUpForm.style.display = "none";
+  });
+
+  backToLoginLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    signInForm.style.display = "flex";
+    resetForm.style.display = "none";
+    signUpForm.style.display = "none";
+  });
+
+  // Active form based on context from Django
+  {% if active_form == 'signup' %}
+    container.classList.add("active");
+    signInForm.style.display = "none";
+    resetForm.style.display = "none";
+    signUpForm.style.display = "flex";
+  {% elif active_form == 'login' %}
+    container.classList.remove("active");
+    signInForm.style.display = "flex";
+    resetForm.style.display = "none";
+    signUpForm.style.display = "none";
+  {% endif %}
+</script>
+
+</body>
+</html>
